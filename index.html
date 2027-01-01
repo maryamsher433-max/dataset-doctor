@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dataset Doctor — CSV Data Quality & EDA Inspector</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <canvas id="scene3d" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">+</div>
+        <div>
+          <h1>Dataset Doctor</h1>
+          <p class="subtitle">CSV Data Quality &amp; EDA Inspector</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn btn-primary" for="csvFileInput">Upload CSV</label>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" hidden />
+        <button id="loadSampleBtn" class="btn btn-secondary" type="button">Load Sample Data</button>
+        <button id="downloadCleanBtn" class="btn btn-ghost" type="button" disabled>Download Cleaned CSV</button>
+      </div>
+    </header>
+
+    <section id="dropzone" class="dropzone" aria-label="CSV upload dropzone">
+      <p class="dropzone-title">Drag &amp; drop a CSV file here, or click <strong>Upload CSV</strong></p>
+      <p id="fileStatus" class="dropzone-hint">Currently ready — try Load Sample Data to preview instantly.</p>
+    </section>
+
+    <main id="dashboard" class="hidden">
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <span class="kpi-label">Rows / Columns</span>
+          <strong id="kpiShape" class="kpi-value">0 × 0</strong>
+          <span id="kpiCells" class="kpi-meta">0 total cells</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">Missing Cells</span>
+          <strong id="kpiMissing" class="kpi-value">0</strong>
+          <span id="kpiMissingBadge" class="badge">0.0% missing</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">Duplicate Rows</span>
+          <strong id="kpiDuplicates" class="kpi-value">0</strong>
+          <span id="kpiDupBadge" class="badge">Clean</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">Health Score</span>
+          <strong id="kpiHealth" class="kpi-value">0 / 100</strong>
+          <div class="progress-track">
+            <div id="kpiHealthBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="card alerts-section">
+        <div class="section-head">
+          <h2>Quality Alerts</h2>
+          <span id="alertCount" class="muted">0 checks flagged</span>
+        </div>
+        <div id="alertsContainer" class="alerts-grid"></div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="preview" type="button">Overview &amp; Preview</button>
+        <button class="tab" data-tab="columns" type="button">Column Health</button>
+        <button class="tab" data-tab="charts" type="button">Charts &amp; Distributions</button>
+        <button class="tab" data-tab="fix" type="button">Quick Fix Preview</button>
+      </nav>
+
+      <section id="tab-preview" class="card tab-panel active">
+        <div class="section-head">
+          <h2>Dataset Preview</h2>
+          <input id="tableSearch" class="search-input" type="search" placeholder="Search rows..." />
+        </div>
+        <div class="table-wrap">
+          <table id="previewTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-columns" class="card tab-panel">
+        <div class="section-head">
+          <h2>Column Health</h2>
+          <span class="muted">Type, missingness, and uniqueness</span>
+        </div>
+        <div class="table-wrap">
+          <table id="columnTable">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Missing</th>
+                <th>Missing %</th>
+                <th>Unique</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-charts" class="card tab-panel">
+        <div class="section-head">
+          <h2>Numeric Distributions</h2>
+          <select id="chartColumnSelect" class="search-input"></select>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="distributionChart"></canvas>
+        </div>
+        <p id="chartNote" class="muted chart-note"></p>
+      </section>
+
+      <section id="tab-fix" class="card tab-panel">
+        <div class="section-head">
+          <h2>Quick Fix Preview</h2>
+          <button id="downloadCleanBtnPanel" class="btn btn-primary" type="button">Download Cleaned CSV</button>
+        </div>
+        <div class="fix-controls">
+          <label class="toggle-item">
+            <input id="optDropDuplicates" type="checkbox" checked />
+            <span>Drop exact duplicate rows</span>
+          </label>
+          <label class="toggle-item">
+            <input id="optFillNumeric" type="checkbox" checked />
+            <span>Fill missing numeric values with column mean</span>
+          </label>
+          <label class="toggle-item">
+            <input id="optFillText" type="checkbox" checked />
+            <span>Fill missing text values with "Unknown"</span>
+          </label>
+        </div>
+        <div id="fixSummary" class="fix-summary"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
